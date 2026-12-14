@@ -53,9 +53,16 @@ label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
 .p{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--e);color:#6d28d9}.p.x{background:#ffe3ea;color:#d61f4b}.p.w{background:#fff1d6;color:#a35a00}
 .pin{text-align:center;padding:30px 10px}.pin input{width:180px;text-align:center;font:600 26px Prompt;letter-spacing:10px;border:1.5px solid #ddd2ff;border-radius:16px;padding:12px;margin:14px 0}
 h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
-</style></head><body><main>
+.lg{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#f3edff,#fff 60%);display:none;align-items:center;justify-content:center;padding:24px}.lg.on{display:flex}
+.lg form{width:100%;max-width:340px;text-align:center}.lg input{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#fff;border-radius:14px;padding:13px 14px;margin:6px 0;color:var(--t)}
+.lg .go{width:100%;margin-top:10px}.out{margin-left:auto;background:#fff;border:1px solid var(--e);color:var(--m);font-size:12.5px;padding:7px 12px}
+</style></head><body><div class="lg" id="lg"><form id="lf" autocomplete="on"><div class="logo" style="margin:0 auto 14px;width:64px;height:64px;border-radius:20px"><svg viewBox="0 0 24 24" fill="#fff" style="width:30px;height:30px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
+<h1 style="display:inline-block">JJLoVEQQ</h1><p class="sub" style="margin:4px 0 14px">เข้าสู่ระบบก่อนใช้งาน</p>
+<input id="lu" name="username" autocomplete="username" placeholder="ยูเซอร์เนม" autocapitalize="none"><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
+<button class="go" id="lb" type="submit">เข้าสู่ระบบ</button><div class="msg bad" id="lm"></div></form></div>
+<main>
 <section class="v on" id="v0"><div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
-<div><h1>JJLoVEQQ</h1><div class="sub">ส่งลิงก์ให้ Mac โหลดเรื่องใหม่</div></div></div>
+<div><h1>JJLoVEQQ</h1><div class="sub">ส่งลิงก์ให้ Mac โหลดเรื่องใหม่</div></div><button class="out" id="lo" type="button">ออกจากระบบ</button></div>
 <div class="card">
 <label for="u">ลิงก์ตอนที่ 1</label>
 <textarea id="u" placeholder="วางลิงก์ที่นี่ (หลายเรื่องได้ บรรทัดละลิงก์)"></textarea>
@@ -70,11 +77,9 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <section class="v" id="v3"><h3>คลังเรื่อง</h3><div id="d3"></div></section>
 </main>
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button></nav>
-<iframe name="sink" id="sink" style="display:none"></iframe>
-<form id="f" method="POST" target="sink" action="https://docs.google.com/forms/d/e/1FAIpQLSf2KRv4htAZk8004QPh4c7eMYEeDajmsg0lausKisWg_Jv2NA/formResponse" style="display:none"><input name="entry.855835230" id="e"></form>
 <script>
 {
-const VER="4";
+const VER="5";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -89,16 +94,24 @@ $("g").onclick=()=>{
   const urls=$("u").value.split(/\s+/).filter(x=>/^https?:\/\/\S{4,600}$/.test(x)).slice(0,20);
   if(!urls.length) return msg("ยังไม่เจอลิงก์ (ต้องขึ้นต้นด้วย http)","bad");
   $("g").disabled=true; $("g").textContent="กำลังส่ง…";
-  $("e").value=urls.join("\n"); $("f").submit();
-  setTimeout(()=>{
-    const now=new Date(), t=now.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-    save(urls.map(u=>({u,t})).concat(load())); show();
-    $("u").value=""; $("g").disabled=false; $("g").textContent="ส่งไปโหลด";
-    msg("ส่งแล้ว "+urls.length+" ลิงก์ ✓ Mac จะเริ่มโหลดภายในราว 1 นาที","ok");
-  },1500);
+  post({p:"add",text:urls.join("\n")}).then(r=>{
+    if(r.ok){const t=new Date().toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+      save(urls.map(u=>({u,t})).concat(load())); show(); $("u").value="";
+      msg("ส่งแล้ว "+r.n+" ลิงก์ ✓ Mac จะเริ่มโหลดภายในราว 1 นาที","ok")}
+    else if(r.error!=="auth") msg("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง","bad");
+  }).catch(()=>msg("ส่งไม่สำเร็จ (เน็ตหลุด?) ลองใหม่อีกครั้ง","bad")).finally(()=>{$("g").disabled=false;$("g").textContent="ส่งไปโหลด"});
 };
 const SU="https://script.google.com/macros/s/AKfycbxVQy1Hz0G96XM-y6jYiMbGihteMyouEljPj_8Hw2n4jq51GnmQZcY9JDGoS1RlRiP0/exec";
-let key="";try{const h=location.hash.match(/k=([\w-]+)/);if(h){localStorage.setItem("jjKey",h[1]);history.replaceState(null,"",location.pathname)}key=localStorage.getItem("jjKey")||""}catch(e){}
+let tok="";try{localStorage.removeItem("jjKey");sessionStorage.removeItem("jjPin");if(location.hash)history.replaceState(null,"",location.pathname);const t=JSON.parse(localStorage.getItem("jjTok")||"null");if(t&&t.exp>Date.now())tok=t.t}catch(e){}
+const showLogin=m=>{tok="";try{localStorage.removeItem("jjTok")}catch(e){};$("lg").classList.add("on");$("lm").textContent=m||"";$("st").innerHTML="";};
+const post=async o=>{const r=await (await fetch(SU,{method:"POST",body:JSON.stringify(Object.assign({tok},o))})).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
+const get=async p=>{const r=await (await fetch(SU+"?p="+p+"&tok="+encodeURIComponent(tok))).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
+$("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("lm").textContent="กำลังตรวจ…";
+  try{const r=await post({p:"login",u:$("lu").value,pw:$("lp").value});
+    if(r.ok){tok=r.tok;try{localStorage.setItem("jjTok",JSON.stringify({t:tok,exp:Date.now()+r.days*864e5}))}catch(e){};$("lp").value="";$("lg").classList.remove("on");poll();if(cur)getD(cur)}
+    else $("lm").textContent={wrong:"ยูเซอร์หรือรหัสผ่านไม่ถูกต้อง",locked:"ใส่ผิดหลายครั้ง ล็อกไว้ "+r.min+" นาที",nologin:"ยังไม่ได้ตั้งยูเซอร์/รหัส ตั้งในแอป JJLoVEQQ บน Mac ก่อน"}[r.error]||"เข้าไม่ได้ ลองใหม่"}
+  catch(e){$("lm").textContent="ต่อเน็ตไม่ได้ ลองใหม่"} $("lb").disabled=false};
+$("lo").onclick=()=>{post({p:"logout"}).catch(()=>{});D=null;showLogin("ออกจากระบบแล้ว")};
 const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?"เมื่อกี้":m<60?m+" นาทีที่แล้ว":Math.round(m/60)+" ชม.ที่แล้ว"};
 const box=(k,v,s,c="")=>`<div class="b ${c}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s?`<div class="s">${esc(s)}</div>`:""}</div>`;
 const draw=d=>{
@@ -114,26 +127,20 @@ const draw=d=>{
   $("st").innerHTML=h;
 };
 const poll=async()=>{
-  if(!key){$("st").innerHTML='<div class="b wide s">เปิดจากลิงก์ส่วนตัว (ปุ่ม 📱 ในแอป) ครั้งแรกเพื่อดูสถานะ</div>';return}
-  try{const r=await (await fetch(SU+"?p=s&t="+encodeURIComponent(key))).json();
-    if(r.ok&&r.s) draw(r.s); else $("st").innerHTML='<div class="b wide s">'+(r.ok?"ยังไม่มีสถานะจาก Mac":"ลิงก์ส่วนตัวไม่ถูกต้อง")+'</div>'}catch(e){}
+  if(!tok) return;
+  try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){}
 };
-poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 show();
-let pin="",D=null,cur=0,f1="all",q={1:"",2:"",3:""};
-try{pin=sessionStorage.getItem("jjPin")||""}catch(e){}
+let D=null,cur=0,f1="all",q={1:"",2:"",3:""};
 const dt=x=>{const m=String(x||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
 const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
-const gate=i=>{$("d"+i).innerHTML=`<div class="pin"><b>ใส่ PIN เพื่อดูข้อมูลลูกค้า</b><br><input id="pin${i}" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><br><button class="go" style="width:180px" id="pb${i}" type="button">เข้าดู</button><div class="msg bad" id="pm${i}"></div></div>`;
-  const go=()=>{pin=$("pin"+i).value;getD(i)};$("pb"+i).onclick=go;$("pin"+i).onkeydown=e=>{if(e.key==="Enter")go()}};
 const getD=async i=>{
-  if(!key){$("d"+i).innerHTML='<div class="empty">เปิดจากลิงก์ส่วนตัว (ปุ่ม 📱 ในแอปบน Mac) ก่อนครับ</div>';return}
-  if(!pin) return gate(i);
+  if(!tok) return showLogin();
   if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
-  try{const r=await (await fetch(SU+"?p=d&t="+encodeURIComponent(key)+"&pin="+encodeURIComponent(pin))).json();
-    if(!r.ok){pin="";try{sessionStorage.removeItem("jjPin")}catch(e){};gate(i);$("pm"+i).textContent=r.error==="pin"?"PIN ไม่ถูกต้อง":"ลิงก์ส่วนตัวไม่ถูกต้อง";return}
-    try{sessionStorage.setItem("jjPin",pin)}catch(e){} D=r; render(i);
+  try{const r=await get("d"); if(!r.ok){if(r.error!=="auth")$("d"+i).innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>';return}
+    D=r; render(i);
   }catch(e){$("d"+i).innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>'}
 };
 const findBox=i=>`<input class="find" id="f${i}" placeholder="ค้นหา…" value="${esc(q[i])}">`;
