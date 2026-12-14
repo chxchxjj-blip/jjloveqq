@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JJLoVEQQ ส่งลิงก์</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JJLoVEQQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#7c3aed">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#7c3aed;--a2:#a855f7;--t:#1b1530;--m:#6e6688;--e:#efeaff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Prompt,-apple-system,system-ui,sans-serif;color:var(--t);background:linear-gradient(180deg,#f3edff 0,#fff 260px);min-height:100vh;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+main{max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--a2),var(--a));display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--a)}
+.logo svg{width:24px;height:24px}
+h1{margin:0;font-size:24px;line-height:1.1;background:linear-gradient(90deg,#6d28d9,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--m);font-size:13px}
+.card{background:#fff;border:1px solid var(--e);border-radius:24px;padding:18px;box-shadow:0 16px 34px -24px rgba(91,33,182,.45)}
+label{font-weight:600;font-size:15px}
+textarea{width:100%;min-height:120px;margin:10px 0 12px;border:1.5px solid #ddd2ff;background:#faf8ff;border-radius:18px;padding:14px;font:16px Prompt,system-ui;color:var(--t);resize:vertical}
+textarea:focus{outline:2px solid var(--a2);border-color:transparent}
+.row{display:flex;gap:10px}
+button{border:0;border-radius:999px;padding:15px 18px;font:600 16px Prompt,system-ui;cursor:pointer}
+.go{flex:1;color:#fff;background:linear-gradient(135deg,var(--a2),var(--a));box-shadow:0 12px 24px -12px var(--a)}
+.go:disabled{opacity:.6}
+.paste{background:var(--e);color:var(--a)}
+.msg{min-height:22px;margin-top:10px;font-size:14px;font-weight:500}
+.ok{color:#6d28d9}.bad{color:#d61f4b}
+h2{font-size:16px;margin:26px 4px 8px}
+.it{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #f1edfb}
+.it .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.it .t{font-size:12px;color:var(--m);white-space:nowrap}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--e);color:#6d28d9;white-space:nowrap}
+.empty{color:var(--m);font-size:14px;padding:10px 4px}
+.note{color:var(--m);font-size:12.5px;margin:22px 4px 0}
+</style></head><body><main>
+<div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
+<div><h1>JJLoVEQQ</h1><div class="sub">ส่งลิงก์ให้ Mac โหลดเรื่องใหม่</div></div></div>
+<div class="card">
+<label for="u">ลิงก์ตอนที่ 1</label>
+<textarea id="u" placeholder="วางลิงก์ที่นี่ (หลายเรื่องได้ บรรทัดละลิงก์)"></textarea>
+<div class="row"><button class="paste" id="p" type="button">วาง</button><button class="go" id="g" type="button">ส่งไปโหลด</button></div>
+<div class="msg" id="m"></div></div>
+<h2>ส่งล่าสุด (เครื่องนี้)</h2><div id="l"></div>
+<p class="note">Mac จะรับลิงก์ภายในราว 1 นาที แล้วเปิดใน Chrome โหลดต่อกันเอง ดูความคืบหน้าได้ในแอป JJLoVEQQ หน้างานโหลด · Mac ต้องเปิดเครื่องและเปิดแอปไว้</p>
+</main>
+<iframe name="sink" id="sink" style="display:none"></iframe>
+<form id="f" method="POST" target="sink" action="https://docs.google.com/forms/d/e/1FAIpQLSf2KRv4htAZk8004QPh4c7eMYEeDajmsg0lausKisWg_Jv2NA/formResponse" style="display:none"><input name="entry.855835230" id="e"></form>
+<script>
+{
+const K="jjSent", $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return []}};
+const save=a=>{try{localStorage.setItem(K,JSON.stringify(a.slice(0,20)))}catch(e){}};
+const show=()=>{const a=load();$("l").innerHTML=a.length?a.map(x=>`<div class="it"><span class="u">${esc(x.u)}</span><span class="t">${esc(x.t)}</span><span class="pill">ส่งแล้ว</span></div>`).join(""):'<div class="empty">ยังไม่ได้ส่ง</div>'};
+const msg=(t,c)=>{$("m").textContent=t;$("m").className="msg "+c};
+$("p").onclick=async()=>{try{$("u").value=(($("u").value?$("u").value+"\n":"")+await navigator.clipboard.readText()).trim()}catch(e){$("u").focus();msg("กดค้างในช่องแล้วเลือก วาง ได้เลย","")}};
+$("g").onclick=()=>{
+  const urls=$("u").value.split(/\s+/).filter(x=>/^https?:\/\/\S{4,600}$/.test(x)).slice(0,20);
+  if(!urls.length) return msg("ยังไม่เจอลิงก์ (ต้องขึ้นต้นด้วย http)","bad");
+  $("g").disabled=true; $("g").textContent="กำลังส่ง…";
+  $("e").value=urls.join("\n"); $("f").submit();
+  setTimeout(()=>{
+    const now=new Date(), t=now.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    save(urls.map(u=>({u,t})).concat(load())); show();
+    $("u").value=""; $("g").disabled=false; $("g").textContent="ส่งไปโหลด";
+    msg("ส่งแล้ว "+urls.length+" ลิงก์ ✓ Mac จะเริ่มโหลดภายในราว 1 นาที","ok");
+  },1500);
+};
+show();
+}
+</script></body></html>
