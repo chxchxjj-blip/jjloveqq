@@ -43,8 +43,18 @@ label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
 .wide{grid-column:1/-1}.bar{height:10px;border-radius:9px;background:var(--e);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a))}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7c3aed;margin-right:6px;box-shadow:0 0 0 4px #ede4ff}.dot.off{background:#b8b2c8;box-shadow:0 0 0 4px #eee}
 .warn{border-color:#ffd0dc;background:#fff6f8}.warn .v{color:#d61f4b}
+.v{display:none}.v.on{display:block}body{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--e);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.nav button{background:none;border-radius:14px;padding:6px 0;font:500 12px Prompt,system-ui;color:var(--m)}.nav button b{display:block;font-size:19px;line-height:1.2}.nav .on{color:var(--a);background:#f5f0ff}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.n{background:#fff;border:1px solid var(--e);border-radius:18px;padding:10px 12px}.n b{display:block;font-size:21px;line-height:1.15}.n span{font-size:12px;color:var(--m)}.n.r b{color:#d61f4b}
+.find{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#faf8ff;border-radius:14px;padding:11px 14px;margin-bottom:10px;color:var(--t)}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.chips button{flex:none;font:500 13px Prompt,system-ui;padding:7px 12px;background:#fff;border:1px solid var(--e);color:var(--t)}.chips .on{background:var(--a);color:#fff;border-color:var(--a)}
+.c{background:#fff;border:1px solid var(--e);border-radius:18px;padding:12px 14px;margin-bottom:8px}.c .h{display:flex;gap:8px;align-items:center}.c .h b{flex:1;overflow-wrap:anywhere}.c .s{font-size:12.5px;color:var(--m);overflow-wrap:anywhere}.c details{font-size:13px;margin-top:6px}.c summary{color:var(--a);cursor:pointer}
+.p{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--e);color:#6d28d9}.p.x{background:#ffe3ea;color:#d61f4b}.p.w{background:#fff1d6;color:#a35a00}
+.pin{text-align:center;padding:30px 10px}.pin input{width:180px;text-align:center;font:600 26px Prompt;letter-spacing:10px;border:1.5px solid #ddd2ff;border-radius:16px;padding:12px;margin:14px 0}
+h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 </style></head><body><main>
-<div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
+<section class="v on" id="v0"><div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
 <div><h1>JJLoVEQQ</h1><div class="sub">ส่งลิงก์ให้ Mac โหลดเรื่องใหม่</div></div></div>
 <div class="card">
 <label for="u">ลิงก์ตอนที่ 1</label>
@@ -54,7 +64,12 @@ label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
 <h2>สถานะบน Mac</h2><div class="st" id="st"><div class="b wide s">กำลังโหลดสถานะ…</div></div>
 <h2>ส่งล่าสุด (เครื่องนี้)</h2><div id="l"></div>
 <p class="note">สถานะอัปเดตทุกราว 1 นาที · Mac จะรับลิงก์ภายในราว 1 นาที แล้วเปิดใน Chrome โหลดต่อกันเอง ดูความคืบหน้าได้ในแอป JJLoVEQQ หน้างานโหลด · Mac ต้องเปิดเครื่องและเปิดแอปไว้</p>
+</section>
+<section class="v" id="v1"><h3>ลูกค้า</h3><div id="d1"></div></section>
+<section class="v" id="v2"><h3>ยอดขาย</h3><div id="d2"></div></section>
+<section class="v" id="v3"><h3>คลังเรื่อง</h3><div id="d3"></div></section>
 </main>
+<nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button></nav>
 <iframe name="sink" id="sink" style="display:none"></iframe>
 <form id="f" method="POST" target="sink" action="https://docs.google.com/forms/d/e/1FAIpQLSf2KRv4htAZk8004QPh4c7eMYEeDajmsg0lausKisWg_Jv2NA/formResponse" style="display:none"><input name="entry.855835230" id="e"></form>
 <script>
@@ -101,5 +116,58 @@ const poll=async()=>{
 };
 poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 show();
+let pin="",D=null,cur=0,f1="all",q={1:"",2:"",3:""};
+try{pin=sessionStorage.getItem("jjPin")||""}catch(e){}
+const dt=x=>{const m=String(x||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
+const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
+const gate=i=>{$("d"+i).innerHTML=`<div class="pin"><b>ใส่ PIN เพื่อดูข้อมูลลูกค้า</b><br><input id="pin${i}" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><br><button class="go" style="width:180px" id="pb${i}" type="button">เข้าดู</button><div class="msg bad" id="pm${i}"></div></div>`;
+  const go=()=>{pin=$("pin"+i).value;getD(i)};$("pb"+i).onclick=go;$("pin"+i).onkeydown=e=>{if(e.key==="Enter")go()}};
+const getD=async i=>{
+  if(!key){$("d"+i).innerHTML='<div class="empty">เปิดจากลิงก์ส่วนตัว (ปุ่ม 📱 ในแอปบน Mac) ก่อนครับ</div>';return}
+  if(!pin) return gate(i);
+  if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
+  try{const r=await (await fetch(SU+"?p=d&t="+encodeURIComponent(key)+"&pin="+encodeURIComponent(pin))).json();
+    if(!r.ok){pin="";try{sessionStorage.removeItem("jjPin")}catch(e){};gate(i);$("pm"+i).textContent=r.error==="pin"?"PIN ไม่ถูกต้อง":"ลิงก์ส่วนตัวไม่ถูกต้อง";return}
+    try{sessionStorage.setItem("jjPin",pin)}catch(e){} D=r; render(i);
+  }catch(e){$("d"+i).innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>'}
+};
+const findBox=i=>`<input class="find" id="f${i}" placeholder="ค้นหา…" value="${esc(q[i])}">`;
+const hook=i=>{const el=$("f"+i);if(el)el.oninput=()=>{q[i]=el.value;const p=el.selectionStart;render(i);const n=$("f"+i);n.focus();n.setSelectionRange(p,p)}};
+const has=(r,i)=>!q[i]||r.join(" ").toLowerCase().includes(q[i].toLowerCase());
+const render=i=>{
+  if(!D) return getD(i);
+  let h="";
+  if(i===1){
+    const M=D.members.map(r=>({r,d:days(r[5])})), act=M.filter(x=>x.d!==null&&x.d>=0).length, soon=M.filter(x=>x.d!==null&&x.d>=0&&x.d<=3).length;
+    const today=new Date().toLocaleDateString("en-GB"), st=D.sales.filter(r=>r[0].includes(today)).reduce((a,r)=>a+(parseFloat(String(r[3]).replace(/,/g,""))||0),0);
+    h+=`<div class="sum"><div class="n"><b>${act}</b><span>สมาชิกใช้งาน</span></div><div class="n r"><b>${soon}</b><span>หมดใน 3 วัน</span></div><div class="n"><b>${baht(st)}</b><span>ยอดวันนี้</span></div></div>`+findBox(1);
+    h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
+    if(f1==="bot"){const B=D.bot.filter(r=>has(r,1));
+      h+=B.length?B.map(r=>`<div class="c"><div class="h"><b>${esc(r[2]||"ไม่มีชื่อ")}</b><span class="p">ทัก ${esc(r[1]||r[0])}</span></div><div class="s">${esc(r[3])}${r[4]?" · กลุ่ม: "+esc(r[4]):""}${r[6]?" · "+esc(r[6]):""}</div></div>`).join(""):'<div class="empty">ยังไม่มี</div>';
+    }else{
+      const L=M.filter(x=>has(x.r,1)&&(f1==="all"||(f1==="soon"&&x.d!==null&&x.d>=0&&x.d<=3)||(f1==="exp"&&x.d!==null&&x.d<0))).sort((a,b)=>(a.d??999)-(b.d??999));
+      h+=L.length?L.map(({r,d})=>{const c=d===null?"":d<0?"x":d<=3?"w":"";const buys=D.sales.filter(s=>(r[9]&&s[7]===r[9])||(r[0]&&s[2].includes(r[0])));
+        return `<div class="c"><div class="h"><b>${esc(r[7]||r[2]||r[1])} · ${esc(r[0])}</b><span class="p ${c}">${d===null?esc(r[6]||"-"):d<0?"หมดแล้ว":"หมด "+esc(r[5])}</span></div><div class="s">LINE: ${esc(r[2])} · กลุ่ม: ${esc(r[1])} · ${esc(r[3])} · โอนล่าสุด ${esc(r[4])}${r[8]?" · "+esc(r[8]):""}</div>
+        <details><summary>ประวัติซื้อ (${buys.length})</summary>${buys.length?buys.map(s=>`<div class="s">${esc(s[0])} · ${esc(s[1])} · ${esc(s[2])} · ${esc(s[3])} บาท</div>`).join(""):'<div class="s">ยังไม่มีในบันทึกยอดขาย</div>'}</details></div>`}).join(""):'<div class="empty">ไม่พบ</div>';
+    }
+  }else if(i===2){
+    const S=D.sales.filter(r=>has(r,2)).slice().reverse(), num=r=>parseFloat(String(r[3]).replace(/,/g,""))||0;
+    const today=new Date().toLocaleDateString("en-GB"), mon=today.slice(3);
+    h+=`<div class="sum"><div class="n"><b>${baht(D.sales.filter(r=>r[0].includes(today)).reduce((a,r)=>a+num(r),0))}</b><span>วันนี้</span></div><div class="n"><b>${baht(D.sales.filter(r=>r[0].includes(mon)).reduce((a,r)=>a+num(r),0))}</b><span>เดือนนี้</span></div><div class="n"><b>${D.sales.length}</b><span>รายการทั้งหมด</span></div></div>`+findBox(2);
+    h+=S.length?S.slice(0,200).map(r=>`<div class="c"><div class="h"><b>${esc(r[2]||r[1])}</b><span class="p">${esc(r[3])} บาท</span></div><div class="s">${esc(r[0])} · ${esc(r[1])} · ${esc(r[6]||r[5]||"")}${r[4]?" · "+esc(r[4]):""}</div></div>`).join(""):'<div class="empty">ยังไม่มียอดขาย</div>';
+  }else{
+    const L=D.lib.filter(r=>has(r,3));
+    h+=`<div class="sum"><div class="n"><b>${D.lib.length}</b><span>เรื่องในคลัง</span></div><div class="n"><b>${D.lib.filter(r=>/พร้อม/.test(r[5])).length}</b><span>พร้อมส่ง</span></div><div class="n"><b>${D.lib.filter(r=>/ใช่|รวม|✓/.test(r[4])).length}</b><span>อยู่ในรายเดือน</span></div></div>`+findBox(3);
+    h+=L.slice(0,80).map(r=>`<div class="c"><div class="h"><b>${esc(r[1])}</b><span class="p">${r[3]?esc(r[3])+" บาท":esc(r[5])}</span></div><div class="s">${esc(r[0])} · ${esc(r[5])}${r[2]?" · "+esc(r[2]):""}${r[4]?" · รายเดือน: "+esc(r[4]):""} · เพิ่ม ${esc(r[6])}</div></div>`).join("")+(L.length>80?`<div class="empty">แสดง 80 จาก ${L.length} เรื่อง พิมพ์ค้นหาเพื่อหาเรื่องอื่น</div>`:"")||'<div class="empty">ไม่พบ</div>';
+  }
+  $("d"+i).innerHTML=h+`<p class="note">อ่านอย่างเดียว · ข้อมูลจากชีต ${esc(new Date(D.at).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}))} น. · แก้ไขทำในแอปบน Mac</p>`; hook(i);
+  document.querySelectorAll("#d1 .chips button").forEach(b=>b.onclick=()=>{f1=b.dataset.f;render(1)});
+};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.dataset.v;
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".v").forEach((v,j)=>v.classList.toggle("on",j===cur)); scrollTo(0,0);
+  if(cur) (D?render(cur):getD(cur));});
+
 }
 </script></body></html>
