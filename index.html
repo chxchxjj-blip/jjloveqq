@@ -35,6 +35,14 @@ h2{font-size:16px;margin:26px 4px 8px}
 .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--e);color:#6d28d9;white-space:nowrap}
 .empty{color:var(--m);font-size:14px;padding:10px 4px}
 .note{color:var(--m);font-size:12.5px;margin:22px 4px 0}
+.card{padding:20px;border:2px solid #d9c8ff;box-shadow:0 22px 44px -26px rgba(91,33,182,.6)}
+label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.b{background:#fff;border:1px solid var(--e);border-radius:20px;padding:14px;min-width:0}
+.b .k{font-size:12px;color:var(--m)}.b .v{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.b .s{font-size:12.5px;color:var(--m);overflow-wrap:anywhere}
+.wide{grid-column:1/-1}.bar{height:10px;border-radius:9px;background:var(--e);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a))}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7c3aed;margin-right:6px;box-shadow:0 0 0 4px #ede4ff}.dot.off{background:#b8b2c8;box-shadow:0 0 0 4px #eee}
+.warn{border-color:#ffd0dc;background:#fff6f8}.warn .v{color:#d61f4b}
 </style></head><body><main>
 <div class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
 <div><h1>JJLoVEQQ</h1><div class="sub">ส่งลิงก์ให้ Mac โหลดเรื่องใหม่</div></div></div>
@@ -43,8 +51,9 @@ h2{font-size:16px;margin:26px 4px 8px}
 <textarea id="u" placeholder="วางลิงก์ที่นี่ (หลายเรื่องได้ บรรทัดละลิงก์)"></textarea>
 <div class="row"><button class="paste" id="p" type="button">วาง</button><button class="go" id="g" type="button">ส่งไปโหลด</button></div>
 <div class="msg" id="m"></div></div>
+<h2>สถานะบน Mac</h2><div class="st" id="st"><div class="b wide s">กำลังโหลดสถานะ…</div></div>
 <h2>ส่งล่าสุด (เครื่องนี้)</h2><div id="l"></div>
-<p class="note">Mac จะรับลิงก์ภายในราว 1 นาที แล้วเปิดใน Chrome โหลดต่อกันเอง ดูความคืบหน้าได้ในแอป JJLoVEQQ หน้างานโหลด · Mac ต้องเปิดเครื่องและเปิดแอปไว้</p>
+<p class="note">สถานะอัปเดตทุกราว 1 นาที · Mac จะรับลิงก์ภายในราว 1 นาที แล้วเปิดใน Chrome โหลดต่อกันเอง ดูความคืบหน้าได้ในแอป JJLoVEQQ หน้างานโหลด · Mac ต้องเปิดเครื่องและเปิดแอปไว้</p>
 </main>
 <iframe name="sink" id="sink" style="display:none"></iframe>
 <form id="f" method="POST" target="sink" action="https://docs.google.com/forms/d/e/1FAIpQLSf2KRv4htAZk8004QPh4c7eMYEeDajmsg0lausKisWg_Jv2NA/formResponse" style="display:none"><input name="entry.855835230" id="e"></form>
@@ -69,6 +78,28 @@ $("g").onclick=()=>{
     msg("ส่งแล้ว "+urls.length+" ลิงก์ ✓ Mac จะเริ่มโหลดภายในราว 1 นาที","ok");
   },1500);
 };
+const SU="https://script.google.com/macros/s/AKfycbxVQy1Hz0G96XM-y6jYiMbGihteMyouEljPj_8Hw2n4jq51GnmQZcY9JDGoS1RlRiP0/exec";
+let key="";try{const h=location.hash.match(/k=([\w-]+)/);if(h){localStorage.setItem("jjKey",h[1]);history.replaceState(null,"",location.pathname)}key=localStorage.getItem("jjKey")||""}catch(e){}
+const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?"เมื่อกี้":m<60?m+" นาทีที่แล้ว":Math.round(m/60)+" ชม.ที่แล้ว"};
+const box=(k,v,s,c="")=>`<div class="b ${c}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s?`<div class="s">${esc(s)}</div>`:""}</div>`;
+const draw=d=>{
+  const on=Date.now()/1000-d.at<180, dl=d.dl, w=d.inbox.work, up=d.dbx.up;
+  let h=`<div class="b wide"><span class="dot ${on?"":"off"}"></span><b>${on?"Mac ออนไลน์":"Mac ไม่ตอบ (ปิด/หลับ/ปิดแอป?)"}</b> <span class="s">· อัปเดต ${ago(d.at)}</span></div>`;
+  h+=dl?`<div class="b wide"><div class="k">กำลังโหลด</div><div class="v">${esc(dl.name)}</div><div class="bar"><i style="width:${dl.total?Math.min(100,Math.round(dl.done*100/dl.total)):3}%"></i></div><div class="s">ได้แล้ว ${dl.done} / ${dl.total||"?"} ตอน</div></div>`
+       :box("กำลังโหลด","ว่าง","ไม่มีเรื่องที่กำลังโหลด","wide");
+  h+=box("คิวรอโหลด",d.q.length+" เรื่อง",d.q.length?"ถัดไป: "+d.q[0]:"");
+  h+=box("ตู้รอรวม",d.inbox.n+" เรื่อง",w?w.step+": "+w.name+(w.gb?" ("+w.gb+" GB)":""):"");
+  h+=box("อัป Dropbox",up?up.pct+"%":"รอ "+d.dbx.wait,up?up.name:"วันนี้อัปแล้ว "+d.dbx.today+" เรื่อง");
+  h+=d.bad.length?box("ต้องดู",d.bad.length+" เรื่อง",d.bad.join(" · "),"warn"):box("ต้องดู","ไม่มีปัญหา","");
+  if(d.done.length) h+=box("เสร็จวันนี้",d.done.length+" เรื่อง",d.done.map(x=>"✓ "+x).join(" · "),"wide");
+  $("st").innerHTML=h;
+};
+const poll=async()=>{
+  if(!key){$("st").innerHTML='<div class="b wide s">เปิดจากลิงก์ส่วนตัว (ปุ่ม 📱 ในแอป) ครั้งแรกเพื่อดูสถานะ</div>';return}
+  try{const r=await (await fetch(SU+"?p=s&t="+encodeURIComponent(key))).json();
+    if(r.ok&&r.s) draw(r.s); else $("st").innerHTML='<div class="b wide s">'+(r.ok?"ยังไม่มีสถานะจาก Mac":"ลิงก์ส่วนตัวไม่ถูกต้อง")+'</div>'}catch(e){}
+};
+poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 show();
 }
 </script></body></html>
