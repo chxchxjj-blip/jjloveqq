@@ -74,6 +74,10 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <form id="f" method="POST" target="sink" action="https://docs.google.com/forms/d/e/1FAIpQLSf2KRv4htAZk8004QPh4c7eMYEeDajmsg0lausKisWg_Jv2NA/formResponse" style="display:none"><input name="entry.855835230" id="e"></form>
 <script>
 {
+const VER="4";
+const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
+upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
+
 const K="jjSent", $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return []}};
