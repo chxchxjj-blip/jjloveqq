@@ -84,7 +84,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="13";
+const VER="14";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -166,12 +166,16 @@ const poll=async()=>{
 if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 window.addEventListener("online",()=>{poll();if(cur)window.retry()});
 show();
-let D=null,cur=0,f1="all",q={1:"",2:"",3:""};
+let D=null,cur=0,f1="all",q={1:"",2:"",3:""},OLD=null,oldDone={};
 const dt=x=>{const m=String(x||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
 const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
 const errBox=()=>`<div class="empty">${navigator.onLine===false?"ไม่มีอินเทอร์เน็ต":"โหลดไม่ได้ (เน็ตช้าหรือหลุด)"}<br><button type="button" class="rt" onclick="retry()">↻ ลองใหม่</button></div>`;
-window.retry=()=>{if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
+const oldLoad=async()=>{try{const r=await post({p:"oldmem"});if(r.ok){OLD=r.rows;if(cur===1)render(1)}else if(r.error!=="auth")$("d1").innerHTML=errBox()}catch(e){$("d1").innerHTML=errBox()}};
+window.setOld=async(row,no)=>{const x=(OLD||[]).find(m=>m.row===row);if(!x)return;const st=no?"ไม่ใช่สมาชิก":"ยืนยันแล้ว";
+  if(!confirm(`${no?"✗ ไม่ผ่าน":"✓ ยืนยันเป็นสมาชิก"}: ${x.name}\nกลุ่ม: ${x.group||"-"}\nหมดอายุ: ${x.exp}\n\nจะเขียน "${st}" ลงชีต (ไม่ส่งอะไรให้ลูกค้า)`))return;
+  try{const r=await post({p:"setold",row,uid:x.uid,status:st,exp:x.exp});if(r.ok){oldDone[x.uid]=1;render(1)}else alert("บันทึกไม่ได้: "+(r.error==="auth"?"เข้าสู่ระบบใหม่":r.error||"ลองใหม่"))}catch(e){alert("บันทึกไม่ได้ เน็ตหลุด ลองใหม่")}};
+window.retry=()=>{if(cur===1&&f1==="old"){OLD=null;return render(1)}if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
 const getD=async i=>{
   if(!tok) return showLogin();
   if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
@@ -189,8 +193,13 @@ const render=i=>{
     const M=D.members.map(r=>({r,d:days(r[5])})), act=M.filter(x=>x.d!==null&&x.d>=0).length, soon=M.filter(x=>x.d!==null&&x.d>=0&&x.d<=3).length;
     const today=new Date().toLocaleDateString("en-GB"), st=D.sales.filter(r=>r[0].includes(today)).reduce((a,r)=>a+(parseFloat(String(r[3]).replace(/,/g,""))||0),0);
     h+=`<div class="sum"><div class="n"><b>${act}</b><span>สมาชิกใช้งาน</span></div><div class="n r"><b>${soon}</b><span>หมดใน 3 วัน</span></div><div class="n"><b>${baht(st)}</b><span>ยอดวันนี้</span></div></div>`+findBox(1);
-    h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
-    if(f1==="bot"){const B=D.bot.filter(r=>has(r,1));
+    h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"],["old","ยืนยันสมาชิกเก่า"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
+    if(f1==="old"){
+      if(!OLD){h+='<div class="empty">กำลังโหลดรายชื่อ…</div>';oldLoad()}
+      else{const L=OLD.filter(x=>!oldDone[x.uid]&&has([x.name,x.group,x.sum],1));
+        h+=`<div class="s" style="margin:4px 2px 8px">รอยืนยัน ${L.length} คน (ยังไม่หมดอายุ เรียงใกล้หมดก่อน) · กดแล้วแอปถามยืนยันก่อนเขียนลงชีต ไม่ส่งอะไรให้ลูกค้า</div>`;
+        h+=L.length?L.slice(0,200).map(x=>`<div class="c"><div class="h"><b>${esc(x.name||"(ไม่มีชื่อ)")}</b><span class="p ${x.days<=3?"w":""}">หมด ${esc(x.exp)}</span></div><div class="s">กลุ่ม: ${esc(x.group||"-")} · อีก ${x.days} วัน${x.sum?"<br>"+esc(x.sum):""}</div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="rt" style="flex:1" onclick="setOld(${x.row})">✓ ผ่าน</button><button type="button" class="rt" style="flex:1;background:#fff;color:#7c3aed;border:1px solid #d9ccff" onclick="setOld(${x.row},1)">✗ ไม่ผ่าน</button></div></div>`).join(""):'<div class="empty">ไม่มีคนรอยืนยัน</div>';}
+    }else if(f1==="bot"){const B=D.bot.filter(r=>has(r,1));
       h+=B.length?B.map(r=>`<div class="c"><div class="h"><b>${esc(r[2]||"ไม่มีชื่อ")}</b><span class="p">ทัก ${esc(r[1]||r[0])}</span></div><div class="s">${esc(r[3])}${r[4]?" · กลุ่ม: "+esc(r[4]):""}${r[6]?" · "+esc(r[6]):""}</div></div>`).join(""):'<div class="empty">ยังไม่มี</div>';
     }else{
       const L=M.filter(x=>has(x.r,1)&&(f1==="all"||(f1==="soon"&&x.d!==null&&x.d>=0&&x.d<=3)||(f1==="exp"&&x.d!==null&&x.d<0))).sort((a,b)=>(a.d??999)-(b.d??999));
