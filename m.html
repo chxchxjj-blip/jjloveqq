@@ -78,12 +78,12 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <section class="v" id="v1"><h3>ลูกค้า</h3><div id="d1"></div></section>
 <section class="v" id="v2"><h3>ยอดขาย</h3><div id="d2"></div></section>
 <section class="v" id="v3"><h3>คลังเรื่อง</h3><div id="d3"></div></section>
-<section class="v" id="v4"><h3>รหัสที่บอทส่งให้สมาชิก</h3><div id="d4"></div></section>
+<section class="v" id="v4"><h3>รหัสล่าสุด</h3><div id="d4"></div></section>
 </main>
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="10";
+const VER="11";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -212,7 +212,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.datase
   if(cur===4) return pwLoad();
   if(cur) (D?render(cur):getD(cur));});
 let PW=[];
-const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b>${r&&r.note?`<span class="p">${esc(r.note)}</span>`:""}</div>${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">บอทไม่ส่งรหัสเอง</label><button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
+const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">บอทไม่ส่งรหัสเอง</label><button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
 const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p class="note">ที่เก็บรหัสล่าสุดไว้ในชีต แท็บ "รหัสล่าสุด" · บอทจะไม่ส่งรหัสให้ลูกค้าเอง เวลามีคนขอรหัส บอทจะส่งเรื่องให้แอดมินแทน</p>`;
   document.querySelectorAll("#d4 .pw").forEach(el=>{const b=el.querySelector(".go"),m=el.querySelector(".msg"),i=+el.dataset.i;b.onclick=async()=>{
     const label=i>=0?PW[i].label:el.querySelector(".pl").value.trim(), link=el.querySelector(".pk").value.trim();
