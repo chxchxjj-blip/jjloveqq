@@ -37,6 +37,7 @@ h2{font-size:16px;margin:26px 4px 8px}
 .note{color:var(--m);font-size:12.5px;margin:22px 4px 0}
 .card{padding:20px;border:2px solid #d9c8ff;box-shadow:0 22px 44px -26px rgba(91,33,182,.6)}
 label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
+.qc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qc button{font:600 13px Prompt,system-ui;border:1px solid #ddd2ff;background:#faf8ff;color:#6d28d9;border-radius:999px;padding:8px 12px}
 .st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .b{background:#fff;border:1px solid var(--e);border-radius:20px;padding:14px;min-width:0}
 .b .k{font-size:12px;color:var(--m)}.b .v{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.b .s{font-size:12.5px;color:var(--m);overflow-wrap:anywhere}
@@ -79,7 +80,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button></nav>
 <script>
 {
-const VER="5";
+const VER="7";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -107,7 +108,7 @@ const showLogin=m=>{tok="";try{localStorage.removeItem("jjTok")}catch(e){};$("lg
 const post=async o=>{const r=await (await fetch(SU,{method:"POST",body:JSON.stringify(Object.assign({tok},o))})).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
 const get=async p=>{const r=await (await fetch(SU+"?p="+p+"&tok="+encodeURIComponent(tok))).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
 $("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("lm").textContent="กำลังตรวจ…";
-  try{const r=await post({p:"login",u:$("lu").value,pw:$("lp").value});
+  try{const r=await post({p:"login",u:$("lu").value,pw:$("lp").value,dev:devName()});
     if(r.ok){tok=r.tok;try{localStorage.setItem("jjTok",JSON.stringify({t:tok,exp:Date.now()+r.days*864e5}))}catch(e){};$("lp").value="";$("lg").classList.remove("on");poll();if(cur)getD(cur)}
     else $("lm").textContent={wrong:"ยูเซอร์หรือรหัสผ่านไม่ถูกต้อง",locked:"ใส่ผิดหลายครั้ง ล็อกไว้ "+r.min+" นาที",nologin:"ยังไม่ได้ตั้งยูเซอร์/รหัส ตั้งในแอป JJLoVEQQ บน Mac ก่อน"}[r.error]||"เข้าไม่ได้ ลองใหม่"}
   catch(e){$("lm").textContent="ต่อเน็ตไม่ได้ ลองใหม่"} $("lb").disabled=false};
@@ -124,8 +125,21 @@ const draw=d=>{
   h+=box("อัป Dropbox",up?up.pct+"%":"รอ "+d.dbx.wait,up?up.name:"วันนี้อัปแล้ว "+d.dbx.today+" เรื่อง");
   h+=d.bad.length?box("ต้องดู",d.bad.length+" เรื่อง",d.bad.join(" · "),"warn"):box("ต้องดู","ไม่มีปัญหา","");
   if(d.done.length) h+=box("เสร็จวันนี้",d.done.length+" เรื่อง",d.done.map(x=>"✓ "+x).join(" · "),"wide");
+  const al=(d.alerts||[]).slice(); if(!on) al.unshift("Mac ไม่ตอบมาแล้ว "+ago(d.at)+" (ปิดเครื่อง หลับ หรือเน็ตหลุด?)");
+  if(al.length) h=`<div class="b wide warn"><div class="k">⚠️ ต้องดู ${al.length} เรื่อง</div>${al.map(x=>`<div class="s">• ${esc(x)}</div>`).join("")}</div>`+h;
+  const lq=d.lq||[];
+  h+=`<div class="b wide"><div class="k">คิวลิงก์บน Mac ${lq.length?"("+lq.length+" เรื่อง)":""}${d.stopAfter?" · ⏸ จะหยุดหลังเรื่องนี้":""}${d.awake?" · ☕ กัน Mac หลับอยู่":""}</div>${lq.map(x=>`<div class="s">${x.s==="run"?"▶":"•"} ${esc(x.t)}</div>`).join("")||'<div class="s">ว่าง</div>'}
+   <div class="qc"><button type="button" onclick="cmd('${d.stopAfter?"resume":"pause"}')">${d.stopAfter?"▶ เดินคิวต่อ":"⏸ หยุดหลังเรื่องนี้"}</button>${lq.some(x=>x.s==="wait")?`<button type="button" onclick="cmd('cancel')">✕ ยกเลิกที่รอ</button>`:""}</div><div class="s" id="cm"></div></div>`;
+  h+=`<div class="b wide"><div class="k">ความปลอดภัย</div><div class="qc"><button type="button" onclick="logins()">ใครเข้าเว็บนี้บ้าง</button><button type="button" onclick="outAll()">ออกจากระบบทุกเครื่อง</button></div><div id="lgl"></div></div>`;
+  const sig=al.join("|"); if(sig&&sig!==lastAl&&navigator.vibrate) navigator.vibrate(200); lastAl=sig; document.title=(al.length?"("+al.length+") ":"")+"JJLoVEQQ";
   $("st").innerHTML=h;
 };
+let lastAl="";
+const devName=()=>{const u=navigator.userAgent;return (/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":"อื่น ๆ")+" · "+(/CriOS|Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"เบราว์เซอร์")};
+const cmd=async c=>{if(c==="cancel"&&!confirm("ยกเลิกทุกเรื่องที่รอในคิวบน Mac? (เรื่องที่กำลังโหลดอยู่ไม่โดน)"))return;
+  $("cm").textContent="กำลังส่งคำสั่ง…";try{const r=await post({p:"cmd",c});$("cm").textContent=r.ok?"ส่งแล้ว Mac จะทำภายใน 1 นาที":"ส่งไม่ได้ ลองใหม่"}catch(e){$("cm").textContent="ต่อเน็ตไม่ได้"}};
+const logins=async()=>{$("lgl").innerHTML='<div class="s">กำลังโหลด…</div>';try{const r=await post({p:"logins"});if(r.ok)$("lgl").innerHTML=`<div class="s">ยังล็อกอินอยู่ ${r.active} เครื่อง</div>`+r.log.map(x=>`<div class="s">${esc(x.at)} · ${esc(x.dev||"ไม่ทราบเครื่อง")}</div>`).join("")}catch(e){$("lgl").innerHTML='<div class="s">ต่อเน็ตไม่ได้</div>'}};
+const outAll=async()=>{if(!confirm("ให้ทุกเครื่อง (รวมเครื่องนี้) ออกจากระบบ? ต้องล็อกอินใหม่ทุกเครื่อง"))return;try{await post({p:"logoutAll"})}catch(e){}try{localStorage.removeItem("jjTok")}catch(e){};location.reload()};
 const poll=async()=>{
   if(!tok) return;
   try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){}
