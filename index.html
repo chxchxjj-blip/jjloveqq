@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JJLoVEQQ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#7c3aed">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--a:#7c3aed;--a2:#a855f7;--t:#1b1530;--m:#6e6688;--e:#efeaff}
@@ -82,7 +83,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="8";
+const VER="9";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -132,18 +133,32 @@ const draw=d=>{
   const lq=d.lq||[];
   h+=`<div class="b wide"><div class="k">คิวลิงก์บน Mac ${lq.length?"("+lq.length+" เรื่อง)":""}${d.stopAfter?" · ⏸ จะหยุดหลังเรื่องนี้":""}${d.awake?" · ☕ กัน Mac หลับอยู่":""}</div>${lq.map(x=>`<div class="s">${x.s==="run"?"▶":"•"} ${esc(x.t)}</div>`).join("")||'<div class="s">ว่าง</div>'}
    <div class="qc"><button type="button" onclick="cmd('${d.stopAfter?"resume":"pause"}')">${d.stopAfter?"▶ เดินคิวต่อ":"⏸ หยุดหลังเรื่องนี้"}</button>${lq.some(x=>x.s==="wait")?`<button type="button" onclick="cmd('cancel')">✕ ยกเลิกที่รอ</button>`:""}</div><div class="s" id="cm"></div></div>`;
-  h+=`<div class="b wide"><div class="k">ความปลอดภัย</div><div class="qc"><button type="button" onclick="logins()">ใครเข้าเว็บนี้บ้าง</button><button type="button" onclick="outAll()">ออกจากระบบทุกเครื่อง</button></div><div id="lgl"></div></div>`;
+  h+=`<div class="b wide"><div class="k">ความปลอดภัย</div><div class="qc"><button type="button" onclick="pushOn()">🔔 เปิดแจ้งเตือน</button><button type="button" onclick="logins()">ใครเข้าเว็บนี้บ้าง</button><button type="button" onclick="outAll()">ออกจากระบบทุกเครื่อง</button></div><div class="s" id="pm2">${typeof Notification!=="undefined"&&Notification.permission==="granted"?"เครื่องนี้เปิดแจ้งเตือนไว้แล้ว 💜":""}</div><div id="lgl"></div></div>`;
   const sig=al.join("|"); if(sig&&sig!==lastAl&&navigator.vibrate) navigator.vibrate(200); lastAl=sig; document.title=(al.length?"("+al.length+") ":"")+"JJLoVEQQ";
   $("st").innerHTML=h;
 };
 let lastAl="";
+const VAPID="BFN_Xg9YQIYxV-kRP_6hrCNiq3_h0scKCfFce2BKDiAqiR_CUoYG8pL6jo2gQpyGEOdUSYch-HT7OlY8HzcEvN8";
+const u8=b=>{b=b.replace(/-/g,"+").replace(/_/g,"/");b+="=".repeat((4-b.length%4)%4);return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+const saveTok=async()=>{try{const c=await caches.open("jj");await c.put("tok",new Response(tok||""))}catch(e){}};
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}
+const pushOn=async()=>{const m=$("pm2");
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||typeof Notification==="undefined"){m.textContent=navigator.standalone===false?"ต้องเปิดจากไอคอน JJLoVEQQ บนหน้าจอโฮมก่อน (ไม่ใช่ใน Safari)":"ต้องเปิดจากไอคอนบนหน้าจอโฮม และ iPhone ต้องเป็น iOS 16.4 ขึ้นไป";return}
+  try{m.textContent="กำลังเปิด…";const p=await Notification.requestPermission();
+    if(p!=="granted"){m.textContent="ยังไม่ได้อนุญาต เปิดได้ที่ ตั้งค่า > การแจ้งเตือน > JJLoVEQQ";return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    await saveTok();const r=await post({p:"pushsub",ep:sub.endpoint});
+    m.textContent=r.ok?"เปิดแจ้งเตือนแล้ว 💜 ลองกดทดสอบจาก Mac ได้เลย":"บันทึกไม่ได้ ลองใหม่"}catch(e){m.textContent="เปิดไม่ได้: "+e.message}};
+Object.assign(window,{cmd:(...a)=>cmd(...a),logins:(...a)=>logins(...a),outAll:(...a)=>outAll(...a),pushOn:(...a)=>pushOn(...a)});
 const devName=()=>{const u=navigator.userAgent;return (/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":"อื่น ๆ")+" · "+(/CriOS|Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"เบราว์เซอร์")};
 const cmd=async c=>{if(c==="cancel"&&!confirm("ยกเลิกทุกเรื่องที่รอในคิวบน Mac? (เรื่องที่กำลังโหลดอยู่ไม่โดน)"))return;
   $("cm").textContent="กำลังส่งคำสั่ง…";try{const r=await post({p:"cmd",c});$("cm").textContent=r.ok?"ส่งแล้ว Mac จะทำภายใน 1 นาที":"ส่งไม่ได้ ลองใหม่"}catch(e){$("cm").textContent="ต่อเน็ตไม่ได้"}};
 const logins=async()=>{$("lgl").innerHTML='<div class="s">กำลังโหลด…</div>';try{const r=await post({p:"logins"});if(r.ok)$("lgl").innerHTML=`<div class="s">ยังล็อกอินอยู่ ${r.active} เครื่อง</div>`+r.log.map(x=>`<div class="s">${esc(x.at)} · ${esc(x.dev||"ไม่ทราบเครื่อง")}</div>`).join("")}catch(e){$("lgl").innerHTML='<div class="s">ต่อเน็ตไม่ได้</div>'}};
 const outAll=async()=>{if(!confirm("ให้ทุกเครื่อง (รวมเครื่องนี้) ออกจากระบบ? ต้องล็อกอินใหม่ทุกเครื่อง"))return;try{await post({p:"logoutAll"})}catch(e){}try{localStorage.removeItem("jjTok")}catch(e){};location.reload()};
 const poll=async()=>{
-  if(!tok) return;
+  saveTok(); if(!tok) return;
   try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){}
 };
 if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
