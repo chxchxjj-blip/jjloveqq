@@ -38,6 +38,7 @@ h2{font-size:16px;margin:26px 4px 8px}
 .note{color:var(--m);font-size:12.5px;margin:22px 4px 0}
 .card{padding:20px;border:2px solid #d9c8ff;box-shadow:0 22px 44px -26px rgba(91,33,182,.6)}
 label{font-size:18px}textarea{min-height:150px}.go{padding:18px;font-size:18px}
+.rt{margin-top:10px;font:600 14px Prompt,system-ui;border:1px solid #ddd2ff;background:#faf8ff;color:#6d28d9;border-radius:999px;padding:9px 18px}
 .qc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qc button{font:600 13px Prompt,system-ui;border:1px solid #ddd2ff;background:#faf8ff;color:#6d28d9;border-radius:999px;padding:8px 12px}
 .st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .b{background:#fff;border:1px solid var(--e);border-radius:20px;padding:14px;min-width:0}
@@ -83,7 +84,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="11";
+const VER="12";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -108,8 +109,9 @@ $("g").onclick=()=>{
 const SU="https://script.google.com/macros/s/AKfycbxVQy1Hz0G96XM-y6jYiMbGihteMyouEljPj_8Hw2n4jq51GnmQZcY9JDGoS1RlRiP0/exec";
 let tok="";try{localStorage.removeItem("jjKey");sessionStorage.removeItem("jjPin");if(location.hash)history.replaceState(null,"",location.pathname);const t=JSON.parse(localStorage.getItem("jjTok")||"null");if(t&&t.exp>Date.now())tok=t.t}catch(e){}
 const showLogin=m=>{tok="";try{localStorage.removeItem("jjTok")}catch(e){};$("lg").classList.add("on");$("lm").textContent=m||"";$("st").innerHTML="";};
-const post=async o=>{const r=await (await fetch(SU,{method:"POST",body:JSON.stringify(Object.assign({tok},o))})).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
-const get=async p=>{const r=await (await fetch(SU+"?p="+p+"&tok="+encodeURIComponent(tok))).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
+const tf=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);return fetch(u,Object.assign({signal:c.signal},o)).finally(()=>clearTimeout(t))};
+const post=async o=>{const r=await (await tf(SU,{method:"POST",body:JSON.stringify(Object.assign({tok},o))})).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
+const get=async p=>{const r=await (await tf(SU+"?p="+p+"&tok="+encodeURIComponent(tok))).json();if(r.error==="auth")showLogin("หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง");return r};
 $("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("lm").textContent="กำลังตรวจ…";
   try{const r=await post({p:"login",u:$("lu").value,pw:$("lp").value,dev:devName()});
     if(r.ok){tok=r.tok;try{localStorage.setItem("jjTok",JSON.stringify({t:tok,exp:Date.now()+r.days*864e5}))}catch(e){};$("lp").value="";$("lg").classList.remove("on");poll();if(cur===4)pwLoad();else if(cur)getD(cur)}
@@ -159,20 +161,23 @@ const logins=async()=>{$("lgl").innerHTML='<div class="s">กำลังโห�
 const outAll=async()=>{if(!confirm("ให้ทุกเครื่อง (รวมเครื่องนี้) ออกจากระบบ? ต้องล็อกอินใหม่ทุกเครื่อง"))return;try{await post({p:"logoutAll"})}catch(e){}try{localStorage.removeItem("jjTok")}catch(e){};location.reload()};
 const poll=async()=>{
   saveTok(); if(!tok) return;
-  try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){}
+  try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){if(!$("st").querySelector(".dot"))$("st").innerHTML='<div class="b wide">'+errBox()+'</div>'}
 };
 if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+window.addEventListener("online",()=>{poll();if(cur)window.retry()});
 show();
 let D=null,cur=0,f1="all",q={1:"",2:"",3:""};
 const dt=x=>{const m=String(x||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
 const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
+const errBox=()=>`<div class="empty">${navigator.onLine===false?"ไม่มีอินเทอร์เน็ต":"โหลดไม่ได้ (เน็ตช้าหรือหลุด)"}<br><button type="button" class="rt" onclick="retry()">↻ ลองใหม่</button></div>`;
+window.retry=()=>{if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
 const getD=async i=>{
   if(!tok) return showLogin();
   if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
-  try{const r=await get("d"); if(!r.ok){if(r.error!=="auth")$("d"+i).innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>';return}
+  try{const r=await get("d"); if(!r.ok){if(r.error!=="auth")$("d"+i).innerHTML=errBox();return}
     D=r; render(i);
-  }catch(e){$("d"+i).innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>'}
+  }catch(e){$("d"+i).innerHTML=errBox()}
 };
 const findBox=i=>`<input class="find" id="f${i}" placeholder="ค้นหา…" value="${esc(q[i])}">`;
 const hook=i=>{const el=$("f"+i);if(el)el.oninput=()=>{q[i]=el.value;const p=el.selectionStart;render(i);const n=$("f"+i);n.focus();n.setSelectionRange(p,p)}};
@@ -225,7 +230,7 @@ const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p 
     catch(e){m.textContent="ต่อเน็ตไม่ได้ ลองใหม่";m.className="msg bad"}
     b.disabled=false;b.textContent="บันทึก"}})};
 const pwLoad=async()=>{if(!tok) return showLogin();$("d4").innerHTML='<div class="empty">กำลังโหลด…</div>';
-  try{const r=await post({p:"pw"});if(r.ok){PW=r.rows;pwDraw()}else if(r.error!=="auth")$("d4").innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>'}catch(e){$("d4").innerHTML='<div class="empty">โหลดไม่ได้ ลองใหม่อีกครั้ง</div>'}};
+  try{const r=await post({p:"pw"});if(r.ok){PW=r.rows;pwDraw()}else if(r.error!=="auth")$("d4").innerHTML=errBox()}catch(e){$("d4").innerHTML=errBox()}};
 
 }
 </script></body></html>
