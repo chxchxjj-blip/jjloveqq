@@ -52,7 +52,7 @@ section.v{display:none}section.v.on{display:block}body{padding-bottom:calc(env(s
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.n{background:#fff;border:1px solid var(--e);border-radius:18px;padding:10px 12px}.n b{display:block;font-size:21px;line-height:1.15}.n span{font-size:12px;color:var(--m)}.n.r b{color:#d61f4b}
 .find{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#faf8ff;border-radius:14px;padding:11px 14px;margin-bottom:10px;color:var(--t)}
 .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.chips button{flex:none;font:500 13px Prompt,system-ui;padding:7px 12px;background:#fff;border:1px solid var(--e);color:var(--t)}.chips .on{background:var(--a);color:#fff;border-color:var(--a)}
-.pw input{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#faf8ff;border-radius:12px;padding:10px 12px;margin:4px 0;color:var(--t)}.pw .row2{display:flex;gap:8px;align-items:center;margin-top:6px}.pw .row2 label{flex:1;font:500 14px Prompt,system-ui}.pw .go{flex:none;padding:10px 18px;font-size:15px}
+.pw input{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#faf8ff;border-radius:12px;padding:10px 12px;margin:4px 0;color:var(--t)}.pw .row2{display:flex;gap:8px;align-items:center;margin-top:6px}.pw .row2 label{flex:1;font:500 14px Prompt,system-ui}.pw .go{flex:none;padding:10px 18px;font-size:15px}.pw .del{flex:none;padding:10px 16px;font:600 15px Prompt,system-ui;background:#fff;color:#d61f4b;border:1.5px solid #f3c4cf}
 .c{background:#fff;border:1px solid var(--e);border-radius:18px;padding:12px 14px;margin-bottom:8px}.c .h{display:flex;gap:8px;align-items:center}.c .h b{flex:1;overflow-wrap:anywhere}.c .s{font-size:12.5px;color:var(--m);overflow-wrap:anywhere}.c details{font-size:13px;margin-top:6px}.c summary{color:var(--a);cursor:pointer}
 .p{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--e);color:#6d28d9}.p.x{background:#ffe3ea;color:#d61f4b}.p.w{background:#fff1d6;color:#a35a00}
 .pin{text-align:center;padding:30px 10px}.pin input{width:180px;text-align:center;font:600 26px Prompt;letter-spacing:10px;border:1.5px solid #ddd2ff;border-radius:16px;padding:12px;margin:14px 0}
@@ -84,7 +84,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="12";
+const VER="13";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -217,7 +217,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.datase
   if(cur===4) return pwLoad();
   if(cur) (D?render(cur):getD(cur));});
 let PW=[];
-const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">บอทไม่ส่งรหัสเอง</label><button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
+const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">บอทไม่ส่งรหัสเอง</label>${r?`<button class="del" type="button">ลบ</button>`:""}<button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
 const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p class="note">ที่เก็บรหัสล่าสุดไว้ในชีต แท็บ "รหัสล่าสุด" · บอทจะไม่ส่งรหัสให้ลูกค้าเอง เวลามีคนขอรหัส บอทจะส่งเรื่องให้แอดมินแทน</p>`;
   document.querySelectorAll("#d4 .pw").forEach(el=>{const b=el.querySelector(".go"),m=el.querySelector(".msg"),i=+el.dataset.i;b.onclick=async()=>{
     const label=i>=0?PW[i].label:el.querySelector(".pl").value.trim(), link=el.querySelector(".pk").value.trim();
@@ -228,7 +228,12 @@ const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p 
       if(r.ok){PW=r.rows;pwDraw();const n=[...document.querySelectorAll("#d4 .pw")].find(x=>x.querySelector("b").textContent===label);if(n){const mm=n.querySelector(".msg");mm.textContent="บันทึกแล้ว ✓";mm.className="msg ok"}return}
       else if(r.error!=="auth"){m.textContent="บันทึกไม่สำเร็จ ลองใหม่";m.className="msg bad"}}
     catch(e){m.textContent="ต่อเน็ตไม่ได้ ลองใหม่";m.className="msg bad"}
-    b.disabled=false;b.textContent="บันทึก"}})};
+    b.disabled=false;b.textContent="บันทึก"};
+    const d=el.querySelector(".del");if(d)d.onclick=async()=>{const label=PW[i].label;if(!confirm("ลบรหัส \""+label+"\" ออกจากชีตเลยไหม?"))return;
+      d.disabled=true;d.textContent="กำลังลบ…";
+      try{const r=await post({p:"delpw",label});if(r.ok){PW=r.rows;pwDraw();return}if(r.error!=="auth"){m.textContent="ลบไม่สำเร็จ ลองใหม่";m.className="msg bad"}}
+      catch(e){m.textContent="ต่อเน็ตไม่ได้ ลองใหม่";m.className="msg bad"}
+      d.disabled=false;d.textContent="ลบ"}})};
 const pwLoad=async()=>{if(!tok) return showLogin();$("d4").innerHTML='<div class="empty">กำลังโหลด…</div>';
   try{const r=await post({p:"pw"});if(r.ok){PW=r.rows;pwDraw()}else if(r.error!=="auth")$("d4").innerHTML=errBox()}catch(e){$("d4").innerHTML=errBox()}};
 
