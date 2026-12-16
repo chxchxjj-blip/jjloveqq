@@ -84,7 +84,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="15";
+const VER="16";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -166,16 +166,19 @@ const poll=async()=>{
 if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 window.addEventListener("online",()=>{poll();if(cur)window.retry()});
 show();
-let D=null,cur=0,f1="all",q={1:"",2:"",3:""},OLD=null,oldDone={},f2="sale",SL=null,slDay=0;
+let D=null,cur=0,f1="all",q={1:"",2:"",3:""},OLD=null,oldDone={},JN=null,PR=null,f2="sale",SL=null,slDay=0;
 const dt=x=>{const m=String(x||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
 const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
 const errBox=()=>`<div class="empty">${navigator.onLine===false?"ไม่มีอินเทอร์เน็ต":"โหลดไม่ได้ (เน็ตช้าหรือหลุด)"}<br><button type="button" class="rt" onclick="retry()">↻ ลองใหม่</button></div>`;
+const jnLoad=async()=>{try{const r=await post({p:"joins"});if(r.ok){JN=r.rows;if(cur===1)render(1)}else if(r.error!=="auth")$("d1").innerHTML=errBox()}catch(e){$("d1").innerHTML=errBox()}};
+window.setJoin=async row=>{const x=(JN||[]).find(m=>m.row===row);if(!x)return;if(!confirm(`รับ ${x.name} เข้ากลุ่มแล้ว?\n(${x.pkg||""} · ส่งสลิป ${x.at})\n\nจะเขียน "รับแล้ว" ลงชีต ไม่ส่งอะไรให้ลูกค้า`))return;
+  try{const r=await post({p:"setjoin",row,uid:x.uid});if(r.ok){JN=r.rows;render(1)}else alert("บันทึกไม่ได้: "+(r.error==="auth"?"เข้าสู่ระบบใหม่":r.error||"ลองใหม่"))}catch(e){alert("บันทึกไม่ได้ เน็ตหลุด ลองใหม่")}};
 const slLoad=async()=>{try{const r=await post({p:"slips"});if(r.ok){SL=r.rows;if(cur===2)render(2)}else if(r.error!=="auth")$("d2").innerHTML=errBox()}catch(e){$("d2").innerHTML=errBox()}}; window.slGo=k=>{slDay=Math.min(0,slDay+k);render(2)}; const oldLoad=async()=>{try{const r=await post({p:"oldmem"});if(r.ok){OLD=r.rows;if(cur===1)render(1)}else if(r.error!=="auth")$("d1").innerHTML=errBox()}catch(e){$("d1").innerHTML=errBox()}};
 window.setOld=async(row,no)=>{const x=(OLD||[]).find(m=>m.row===row);if(!x)return;const st=no?"ไม่ใช่สมาชิก":"ยืนยันแล้ว";
   if(!confirm(`${no?"✗ ไม่ผ่าน":"✓ ยืนยันเป็นสมาชิก"}: ${x.name}\nกลุ่ม: ${x.group||"-"}\nหมดอายุ: ${x.exp}\n\nจะเขียน "${st}" ลงชีต (ไม่ส่งอะไรให้ลูกค้า)`))return;
   try{const r=await post({p:"setold",row,uid:x.uid,status:st,exp:x.exp});if(r.ok){oldDone[x.uid]=1;render(1)}else alert("บันทึกไม่ได้: "+(r.error==="auth"?"เข้าสู่ระบบใหม่":r.error||"ลองใหม่"))}catch(e){alert("บันทึกไม่ได้ เน็ตหลุด ลองใหม่")}};
-window.retry=()=>{if(cur===1&&f1==="old"){OLD=null;return render(1)}if(cur===2&&f2==="slip"){SL=null;return render(2)}if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
+window.retry=()=>{if(cur===1&&f1==="old"){OLD=null;return render(1)}if(cur===1&&f1==="join"){JN=null;return render(1)}if(cur===2&&f2==="slip"){SL=null;return render(2)}if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
 const getD=async i=>{
   if(!tok) return showLogin();
   if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
@@ -193,8 +196,13 @@ const render=i=>{
     const M=D.members.map(r=>({r,d:days(r[5])})), act=M.filter(x=>x.d!==null&&x.d>=0).length, soon=M.filter(x=>x.d!==null&&x.d>=0&&x.d<=3).length;
     const today=new Date().toLocaleDateString("en-GB"), st=D.sales.filter(r=>r[0].includes(today)).reduce((a,r)=>a+(parseFloat(String(r[3]).replace(/,/g,""))||0),0);
     h+=`<div class="sum"><div class="n"><b>${act}</b><span>สมาชิกใช้งาน</span></div><div class="n r"><b>${soon}</b><span>หมดใน 3 วัน</span></div><div class="n"><b>${baht(st)}</b><span>ยอดวันนี้</span></div></div>`+findBox(1);
-    h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"],["old","ยืนยันสมาชิกเก่า"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
-    if(f1==="old"){
+    h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"],["old","ยืนยันสมาชิกเก่า"],["join","รอรับเข้ากลุ่ม"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
+    if(f1==="join"){
+      if(!JN){h+='<div class="empty">กำลังโหลด…</div>';jnLoad()}
+      else{const L=JN.filter(x=>has([x.name,x.sender,x.pkg],1));
+        h+=`<div class="s" style="margin:4px 2px 8px">ลูกค้าใหม่ที่ส่งสลิปรายเดือนแล้ว ${L.length} คน · เข้าไปกดรับในกลุ่ม OpenChat แล้วกด "รับแล้ว" ที่นี่ (ไม่ส่งอะไรให้ลูกค้า)</div>`;
+        h+=L.length?L.map(x=>`<div class="c"><div class="h"><b>${esc(x.name||"-")}</b><span class="p w">${esc(x.pkg||"")}</span></div><div class="s">ส่งสลิป ${esc(x.at)} · ${esc(x.amt)} บาท${x.sender?" · ผู้โอน "+esc(x.sender):""}</div><button type="button" class="rt" style="width:100%;margin-top:8px" onclick="setJoin(${x.row})">✓ รับเข้ากลุ่มแล้ว</button></div>`).join(""):'<div class="empty">ไม่มีคนรอรับเข้ากลุ่ม</div>';}
+    }else if(f1==="old"){
       if(!OLD){h+='<div class="empty">กำลังโหลดรายชื่อ…</div>';oldLoad()}
       else{const L=OLD.filter(x=>!oldDone[x.uid]&&has([x.name,x.group,x.sum],1));
         h+=`<div class="s" style="margin:4px 2px 8px">รอยืนยัน ${L.length} คน (ยังไม่หมดอายุ เรียงใกล้หมดก่อน) · กดแล้วแอปถามยืนยันก่อนเขียนลงชีต ไม่ส่งอะไรให้ลูกค้า</div>`;
@@ -230,7 +238,7 @@ const render=i=>{
     h+=L.slice(0,80).map(r=>`<div class="c"><div class="h"><b>${esc(r[1])}</b><span class="p">${r[3]?esc(r[3])+" บาท":esc(r[5])}</span></div><div class="s">${esc(r[0])} · ${esc(r[5])}${r[2]?" · "+esc(r[2]):""}${r[4]?" · รายเดือน: "+esc(r[4]):""} · เพิ่ม ${esc(r[6])}</div></div>`).join("")+(L.length>80?`<div class="empty">แสดง 80 จาก ${L.length} เรื่อง พิมพ์ค้นหาเพื่อหาเรื่องอื่น</div>`:"")||'<div class="empty">ไม่พบ</div>';
   }
   $("d"+i).innerHTML=h+`<p class="note">อ่านอย่างเดียว · ข้อมูลจากชีต ${esc(new Date(D.at).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}))} น. · แก้ไขทำในแอปบน Mac</p>`; hook(i);
-  document.querySelectorAll("#d1 .chips button").forEach(b=>b.onclick=()=>{f1=b.dataset.f;render(1)});
+  document.querySelectorAll("#d1 .chips button").forEach(b=>b.onclick=()=>{f1=b.dataset.f;if(f1==="join")JN=null;render(1)});
   document.querySelectorAll("#d2 .chips button").forEach(b=>b.onclick=()=>{f2=b.dataset.g;if(f2==="slip")SL=null;render(2)});
 };
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.dataset.v;
@@ -239,8 +247,8 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.datase
   if(cur===4) return pwLoad();
   if(cur) (D?render(cur):getD(cur));});
 let PW=[];
-const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">บอทไม่ส่งรหัสเอง</label>${r?`<button class="del" type="button">ลบ</button>`:""}<button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
-const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p class="note">ที่เก็บรหัสล่าสุดไว้ในชีต แท็บ "รหัสล่าสุด" · บอทจะไม่ส่งรหัสให้ลูกค้าเอง เวลามีคนขอรหัส บอทจะส่งเรื่องให้แอดมินแทน</p>`;
+const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">${r&&!r.auto?"บอทยังไม่ส่งรหัสนี้ (กดบันทึกเพื่อเปิด)":"บอทส่งให้สมาชิก ≤10 ครั้ง"}</label>${r?`<button class="del" type="button">ลบ</button>`:""}<button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
+const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p class="note">ที่เก็บรหัสล่าสุดไว้ในชีต แท็บ "รหัสล่าสุด" · บอทส่งรหัสให้เฉพาะสมาชิกที่ยืนยันแล้วและยังไม่หมดอายุ คนละไม่เกิน 10 ครั้งต่อรหัส บันทึกรหัสใหม่ = ทุกคนเริ่มนับใหม่</p>`+`<div id="prb">${prBox()}</div>`;
   document.querySelectorAll("#d4 .pw").forEach(el=>{const b=el.querySelector(".go"),m=el.querySelector(".msg"),i=+el.dataset.i;b.onclick=async()=>{
     const label=i>=0?PW[i].label:el.querySelector(".pl").value.trim(), link=el.querySelector(".pk").value.trim();
     if(!label){m.textContent="ใส่ชื่อก่อนว่าใช้กับอะไร";m.className="msg bad";return}
@@ -256,7 +264,10 @@ const pwDraw=()=>{$("d4").innerHTML=PW.map(pwCard).join("")+pwCard(null,-1)+`<p 
       try{const r=await post({p:"delpw",label});if(r.ok){PW=r.rows;pwDraw();return}if(r.error!=="auth"){m.textContent="ลบไม่สำเร็จ ลองใหม่";m.className="msg bad"}}
       catch(e){m.textContent="ต่อเน็ตไม่ได้ ลองใหม่";m.className="msg bad"}
       d.disabled=false;d.textContent="ลบ"}})};
-const pwLoad=async()=>{if(!tok) return showLogin();$("d4").innerHTML='<div class="empty">กำลังโหลด…</div>';
+const prBox=()=>{if(!PR)return '<h3 style="margin-top:18px">ใครขอรหัสมากสุด</h3><div class="empty">กำลังโหลด…</div>';
+  const L=PR.people;return `<h3 style="margin-top:18px">ใครขอรหัสมากสุด (30 วัน)</h3>`+(L.length?L.slice(0,50).map((x,i)=>`<div class="c"><div class="h"><b>${i+1}. ${esc(x.name||"-")}</b><span class="p ${x.d30>=10?"w":""}">${x.d30} ครั้ง</span></div><div class="s">${x.group?"กลุ่ม: "+esc(x.group)+" · ":""}ทั้งหมด ${x.total} ครั้ง (ได้รหัส ${x.sent} · ไม่ส่ง ${x.denied})<br>ล่าสุด ${esc(x.last)} · ${esc(x.lastResult)}</div></div>`).join(""):'<div class="empty">ยังไม่มีคนขอรหัส (บอทเริ่มจดเมื่อเปิดใช้บอท)</div>')};
+const prLoad=async()=>{try{const r=await post({p:"pwreq"});if(r.ok){PR=r;const e=$("prb");if(e)e.innerHTML=prBox()}}catch(e){}};
+const pwLoad=async()=>{PR=null;prLoad();if(!tok) return showLogin();$("d4").innerHTML='<div class="empty">กำลังโหลด…</div>';
   try{const r=await post({p:"pw"});if(r.ok){PW=r.rows;pwDraw()}else if(r.error!=="auth")$("d4").innerHTML=errBox()}catch(e){$("d4").innerHTML=errBox()}};
 
 }
