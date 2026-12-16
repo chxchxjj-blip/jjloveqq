@@ -84,7 +84,7 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
 <script>
 {
-const VER="16";
+const VER="17";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -172,7 +172,7 @@ const days=x=>{const d=dt(x);if(!d)return null;const t=new Date();t.setHours(0,0
 const baht=n=>"฿"+Math.round(n).toLocaleString("th-TH");
 const errBox=()=>`<div class="empty">${navigator.onLine===false?"ไม่มีอินเทอร์เน็ต":"โหลดไม่ได้ (เน็ตช้าหรือหลุด)"}<br><button type="button" class="rt" onclick="retry()">↻ ลองใหม่</button></div>`;
 const jnLoad=async()=>{try{const r=await post({p:"joins"});if(r.ok){JN=r.rows;if(cur===1)render(1)}else if(r.error!=="auth")$("d1").innerHTML=errBox()}catch(e){$("d1").innerHTML=errBox()}};
-window.setJoin=async row=>{const x=(JN||[]).find(m=>m.row===row);if(!x)return;if(!confirm(`รับ ${x.name} เข้ากลุ่มแล้ว?\n(${x.pkg||""} · ส่งสลิป ${x.at})\n\nจะเขียน "รับแล้ว" ลงชีต ไม่ส่งอะไรให้ลูกค้า`))return;
+window.setJoin=async row=>{const x=(JN||[]).find(m=>m.row===row);if(!x)return;if(!confirm(`รับ ${x.code?x.code+" ("+x.name+")":x.name} เข้ากลุ่มแล้ว?\n(${x.pkg||""} · ส่งสลิป ${x.at})\n\nจะเขียน "รับแล้ว" ลงชีต ไม่ส่งอะไรให้ลูกค้า`))return;
   try{const r=await post({p:"setjoin",row,uid:x.uid});if(r.ok){JN=r.rows;render(1)}else alert("บันทึกไม่ได้: "+(r.error==="auth"?"เข้าสู่ระบบใหม่":r.error||"ลองใหม่"))}catch(e){alert("บันทึกไม่ได้ เน็ตหลุด ลองใหม่")}};
 const slLoad=async()=>{try{const r=await post({p:"slips"});if(r.ok){SL=r.rows;if(cur===2)render(2)}else if(r.error!=="auth")$("d2").innerHTML=errBox()}catch(e){$("d2").innerHTML=errBox()}}; window.slGo=k=>{slDay=Math.min(0,slDay+k);render(2)}; const oldLoad=async()=>{try{const r=await post({p:"oldmem"});if(r.ok){OLD=r.rows;if(cur===1)render(1)}else if(r.error!=="auth")$("d1").innerHTML=errBox()}catch(e){$("d1").innerHTML=errBox()}};
 window.setOld=async(row,no)=>{const x=(OLD||[]).find(m=>m.row===row);if(!x)return;const st=no?"ไม่ใช่สมาชิก":"ยืนยันแล้ว";
@@ -199,9 +199,9 @@ const render=i=>{
     h+=`<div class="chips">${[["all","ทั้งหมด"],["soon","ใกล้หมด"],["exp","หมดแล้ว"],["bot","ลูกค้าใหม่จากบอท"],["old","ยืนยันสมาชิกเก่า"],["join","รอรับเข้ากลุ่ม"]].map(([k,t])=>`<button class="${f1===k?"on":""}" data-f="${k}" type="button">${t}</button>`).join("")}</div>`;
     if(f1==="join"){
       if(!JN){h+='<div class="empty">กำลังโหลด…</div>';jnLoad()}
-      else{const L=JN.filter(x=>has([x.name,x.sender,x.pkg],1));
+      else{const L=JN.filter(x=>has([x.name,x.sender,x.pkg,x.code],1));
         h+=`<div class="s" style="margin:4px 2px 8px">ลูกค้าใหม่ที่ส่งสลิปรายเดือนแล้ว ${L.length} คน · เข้าไปกดรับในกลุ่ม OpenChat แล้วกด "รับแล้ว" ที่นี่ (ไม่ส่งอะไรให้ลูกค้า)</div>`;
-        h+=L.length?L.map(x=>`<div class="c"><div class="h"><b>${esc(x.name||"-")}</b><span class="p w">${esc(x.pkg||"")}</span></div><div class="s">ส่งสลิป ${esc(x.at)} · ${esc(x.amt)} บาท${x.sender?" · ผู้โอน "+esc(x.sender):""}</div><button type="button" class="rt" style="width:100%;margin-top:8px" onclick="setJoin(${x.row})">✓ รับเข้ากลุ่มแล้ว</button></div>`).join(""):'<div class="empty">ไม่มีคนรอรับเข้ากลุ่ม</div>';}
+        h+=L.length?L.map(x=>`<div class="c"><div class="h"><b>${x.code?esc(x.code)+" · ":""}${esc(x.name||"-")}</b><span class="p w">${esc(x.pkg||"")}</span></div>${x.code?`<div class="s">ชื่อที่ต้องขึ้นในคำขอเข้ากลุ่ม: <b>${esc(x.code)}</b></div>`:""}<div class="s">ส่งสลิป ${esc(x.at)} · ${esc(x.amt)} บาท${x.sender?" · ผู้โอน "+esc(x.sender):""}</div><button type="button" class="rt" style="width:100%;margin-top:8px" onclick="setJoin(${x.row})">✓ รับเข้ากลุ่มแล้ว</button></div>`).join(""):'<div class="empty">ไม่มีคนรอรับเข้ากลุ่ม</div>';}
     }else if(f1==="old"){
       if(!OLD){h+='<div class="empty">กำลังโหลดรายชื่อ…</div>';oldLoad()}
       else{const L=OLD.filter(x=>!oldDone[x.uid]&&has([x.name,x.group,x.sum],1));
