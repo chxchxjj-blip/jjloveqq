@@ -60,6 +60,8 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 .lg{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#f3edff,#fff 60%);display:none;align-items:center;justify-content:center;padding:24px}.lg.on{display:flex}
 .lg form{width:100%;max-width:340px;text-align:center}.lg input{width:100%;font:16px Prompt,system-ui;border:1.5px solid #ddd2ff;background:#fff;border-radius:14px;padding:13px 14px;margin:6px 0;color:var(--t)}
 .lg .go{width:100%;margin-top:10px}.out{margin-left:auto;background:#fff;border:1px solid var(--e);color:var(--m);font-size:12.5px;padding:7px 12px}
+.nav{grid-template-columns:repeat(6,1fr)}.nav button{position:relative;font-size:11px}.nav u{position:absolute;top:0;right:4px;text-decoration:none;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;border-radius:20px;padding:0 6px;font:600 11px/1.5 Prompt}.nav u:empty{display:none}
+#d5 h2{margin:16px 4px 8px}#d5 .n.r b{color:#db2777}.nr{display:flex;gap:12px;align-items:center}.nr .cv{position:relative;width:50px;height:67px;border-radius:9px;overflow:hidden;flex:none;display:grid;place-items:center;font-size:11px;color:#a21caf;background:#fdf2f8}.nr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.nr .tx{min-width:0;flex:1}.nr .tx>b{display:block;font-weight:600;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.nr em{font-style:normal;font-weight:600;color:#db2777}.nr .cs{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.p.g{background:#f4f1fa;color:#7d72a3}
 </style></head><body><div class="lg" id="lg"><form id="lf" autocomplete="on"><div class="logo" style="margin:0 auto 14px;width:64px;height:64px;border-radius:20px"><svg viewBox="0 0 24 24" fill="#fff" style="width:30px;height:30px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
 <h1 style="display:inline-block">JJLoVEQQ</h1><p class="sub" style="margin:4px 0 14px">เข้าสู่ระบบก่อนใช้งาน</p>
 <input id="lu" name="username" autocomplete="username" placeholder="ยูเซอร์เนม" autocapitalize="none"><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
@@ -80,11 +82,12 @@ h3{margin:0 0 12px;font-size:22px;color:#6d28d9}
 <section class="v" id="v2"><h3>ยอดขาย</h3><div id="d2"></div></section>
 <section class="v" id="v3"><h3>คลังเรื่อง</h3><div id="d3"></div></section>
 <section class="v" id="v4"><h3>รหัสล่าสุด</h3><div id="d4"></div></section>
+<section class="v" id="v5"><h3>ลงโน้ต</h3><div id="d5"></div></section>
 </main>
-<nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button></nav>
+<nav class="nav"><button class="on" data-v="0"><b>＋</b>ส่งลิงก์</button><button data-v="1"><b>☺</b>ลูกค้า</button><button data-v="2"><b>฿</b>ยอดขาย</button><button data-v="3"><b>▤</b>คลังเรื่อง</button><button data-v="4"><b>🔑</b>รหัส</button><button data-v="5"><b>✎</b>ลงโน้ต<u id="nb5"></u></button></nav>
 <script>
 {
-const VER="17";
+const VER="18";
 const upd=async()=>{try{const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="(\w+)"/);if(m&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash)}catch(e){}};
 upd();document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 
@@ -159,9 +162,20 @@ const cmd=async c=>{if(c==="cancel"&&!confirm("ยกเลิกทุกเร
   $("cm").textContent="กำลังส่งคำสั่ง…";try{const r=await post({p:"cmd",c});$("cm").textContent=r.ok?"ส่งแล้ว Mac จะทำภายใน 1 นาที":"ส่งไม่ได้ ลองใหม่"}catch(e){$("cm").textContent="ต่อเน็ตไม่ได้"}};
 const logins=async()=>{$("lgl").innerHTML='<div class="s">กำลังโหลด…</div>';try{const r=await post({p:"logins"});if(r.ok)$("lgl").innerHTML=`<div class="s">ยังล็อกอินอยู่ ${r.active} เครื่อง</div>`+r.log.map(x=>`<div class="s">${esc(x.at)} · ${esc(x.dev||"ไม่ทราบเครื่อง")}</div>`).join("")}catch(e){$("lgl").innerHTML='<div class="s">ต่อเน็ตไม่ได้</div>'}};
 const outAll=async()=>{if(!confirm("ให้ทุกเครื่อง (รวมเครื่องนี้) ออกจากระบบ? ต้องล็อกอินใหม่ทุกเครื่อง"))return;try{await post({p:"logoutAll"})}catch(e){}try{localStorage.removeItem("jjTok")}catch(e){};location.reload()};
+let NT=null,NTon=false,NTgot=false;
+const noteDraw=()=>{
+  if(!tok) return showLogin(); if(!NTgot){$("d5").innerHTML='<div class="empty">กำลังโหลด…</div>';return}
+  if(!NT){$("d5").innerHTML='<div class="empty">Mac ยังไม่ได้ส่งข้อมูลลงโน้ตมา รอสักครู่</div>';return}
+  const chip=(n,v)=>`<span class="p ${v?"":"g"}">V.${n} ${v?"ลงแล้ว":"ยังไม่ลง"}</span>`;
+  const row=x=>`<div class="c nr"><div class="cv"><span>ไม่มีปก</span>${/^covers\/[\w.%-]+$/.test(x.c||"")?`<img src="https://chxchxjj-blip.github.io/${x.c}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="tx"><b>${esc(x.t)}</b><div class="s">${x.w?`<em>${esc(x.w)}</em> `:""}${esc(x.m||"")}</div><div class="cs">${chip(1,x.v[0])}${chip(2,x.v[1])}</div></div></div>`;
+  const sec=(t,a,n,no)=>`<h2>${t}</h2>${a.map(row).join("")||`<div class="empty">${no}</div>`}${n>a.length?`<div class="empty">และอีก ${n-a.length} เรื่อง ดูทั้งหมดในแอปบน Mac</div>`:""}`;
+  $("d5").innerHTML=`<div class="sum"><div class="n ${NT.nb?"r":""}"><b>${NT.nb}</b><span>ต้องแก้ก่อน</span></div><div class="n"><b>${NT.nr}</b><span>พร้อมลง</span></div><div class="n"><b>${NT.done}</b><span>ลงครบวันนี้</span></div></div>`
+   +sec("ต้องแก้ก่อนลง",NT.bad,NT.nb,"ไม่มีเรื่องติดค้าง")+sec("พร้อมลง",NT.ready,NT.nr,"ยังไม่มีเรื่องใหม่รอลง")
+   +`<p class="note">${NTon?"":"Mac ไม่ตอบอยู่ ข้อมูลอาจเก่า · "}เช็กล่าสุด ${ago(NT.at)} · แก้ไขและลงโน้ตทำที่ Mac</p>`;
+};
 const poll=async()=>{
   saveTok(); if(!tok) return;
-  try{const r=await get("s"); if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){if(!$("st").querySelector(".dot"))$("st").innerHTML='<div class="b wide">'+errBox()+'</div>'}
+  try{const r=await get("s"); if(r.ok){NTgot=true;NT=(r.s&&r.s.note)||null;NTon=!!r.s&&Date.now()/1000-r.s.at<180;$("nb5").textContent=NT&&NT.nb||"";if(cur===5)noteDraw()} if(r.ok&&r.s) draw(r.s); else if(r.ok) $("st").innerHTML='<div class="b wide s">ยังไม่มีสถานะจาก Mac</div>'}catch(e){if(!$("st").querySelector(".dot"))$("st").innerHTML='<div class="b wide">'+errBox()+'</div>'}
 };
 if(!tok) showLogin(); poll(); setInterval(poll,30000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 window.addEventListener("online",()=>{poll();if(cur)window.retry()});
@@ -180,6 +194,7 @@ window.setOld=async(row,no)=>{const x=(OLD||[]).find(m=>m.row===row);if(!x)retur
   try{const r=await post({p:"setold",row,uid:x.uid,status:st,exp:x.exp});if(r.ok){oldDone[x.uid]=1;render(1)}else alert("บันทึกไม่ได้: "+(r.error==="auth"?"เข้าสู่ระบบใหม่":r.error||"ลองใหม่"))}catch(e){alert("บันทึกไม่ได้ เน็ตหลุด ลองใหม่")}};
 window.retry=()=>{if(cur===1&&f1==="old"){OLD=null;return render(1)}if(cur===1&&f1==="join"){JN=null;return render(1)}if(cur===2&&f2==="slip"){SL=null;return render(2)}if(cur===4)return pwLoad();if(cur)return getD(cur);poll()};
 const getD=async i=>{
+  if(i===5) return noteDraw();
   if(!tok) return showLogin();
   if(!D) $("d"+i).innerHTML='<div class="empty">กำลังโหลด…</div>';
   try{const r=await get("d"); if(!r.ok){if(r.error!=="auth")$("d"+i).innerHTML=errBox();return}
@@ -245,6 +260,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.datase
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll("section.v").forEach((v,j)=>v.classList.toggle("on",j===cur)); scrollTo(0,0);
   if(cur===4) return pwLoad();
+  if(cur===5) return noteDraw();
   if(cur) (D?render(cur):getD(cur));});
 let PW=[];
 const pwCard=(r,i)=>`<div class="c pw" data-i="${i}"><div class="h"><b>${r?esc(r.label):"เพิ่มรหัสใหม่"}</b></div>${r&&/^แก้จากเว็บแอป/.test(r.note)?`<div class="s">${esc(r.note)}</div>`:""}${r?"":`<input class="pl" placeholder="ใช้กับ (เช่น รอบนี้ขอรวยเอง)">`}<input class="pc" placeholder="รหัส" value="${r?esc(r.code):""}" autocapitalize="none"><input class="pk" placeholder="ลิงก์ (ถ้ามี)" value="${r?esc(r.link):""}" autocapitalize="none" inputmode="url"><div class="row2"><label class="s">${r&&!r.auto?"บอทยังไม่ส่งรหัสนี้ (กดบันทึกเพื่อเปิด)":"บอทส่งให้สมาชิก ≤10 ครั้ง"}</label>${r?`<button class="del" type="button">ลบ</button>`:""}<button class="go" type="button">บันทึก</button></div><div class="msg"></div></div>`;
